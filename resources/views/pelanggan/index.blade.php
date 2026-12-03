@@ -24,13 +24,13 @@
 
 <div class="card">
     {{-- Forms sit outside the table (valid HTML); inputs link to them with form="..." --}}
-    @foreach ($pelanggan as $i => $p)
-        <form id="update-{{ $i }}" method="POST" action="{{ route('pelanggan.update', $i) }}">
+    @foreach ($pelanggan as $p)
+        <form id="update-{{ $p->id }}" method="POST" action="{{ route('pelanggan.update', $p) }}">
             @csrf
             @method('PUT')
         </form>
         @if (auth()->user()->hasRole('admin'))
-        <form id="delete-{{ $i }}" method="POST" action="{{ route('pelanggan.destroy', $i) }}">
+        <form id="delete-{{ $p->id }}" method="POST" action="{{ route('pelanggan.destroy', $p) }}">
             @csrf
             @method('DELETE')
         </form>
@@ -45,13 +45,13 @@
         @forelse ($pelanggan as $i => $p)
         <tr>
             <td>{{ $i + 1 }}</td>
-            <td><input type="text" form="update-{{ $i }}" name="nama"    value="{{ $p['nama'] }}"></td>
-            <td><input type="text" form="update-{{ $i }}" name="telepon" value="{{ $p['telepon'] }}"></td>
-            <td><input type="text" form="update-{{ $i }}" name="alamat"  value="{{ $p['alamat'] }}"></td>
-            <td><input type="text" form="update-{{ $i }}" name="catatan" value="{{ $p['catatan'] }}"></td>
-            <td><button type="submit" form="update-{{ $i }}">Update</button></td>
+            <td><input type="text" form="update-{{ $p->id }}" name="nama"    value="{{ $p->nama }}"></td>
+            <td><input type="text" form="update-{{ $p->id }}" name="telepon" value="{{ $p->telepon }}"></td>
+            <td><input type="text" form="update-{{ $p->id }}" name="alamat"  value="{{ $p->alamat }}"></td>
+            <td><input type="text" form="update-{{ $p->id }}" name="catatan" value="{{ $p->catatan }}"></td>
+            <td><button type="submit" form="update-{{ $p->id }}">Update</button></td>
             @if (auth()->user()->hasRole('admin'))
-            <td><button type="submit" form="delete-{{ $i }}" class="btn-danger"
+            <td><button type="submit" form="delete-{{ $p->id }}" class="btn-danger"
                         onclick="return confirm('Delete this customer?')">Delete</button></td>
             @endif
         </tr>

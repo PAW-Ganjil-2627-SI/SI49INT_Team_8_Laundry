@@ -7,12 +7,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-// Logs out a user who is already signed in but has since been deactivated.
+// Blocks a user who has been deactivated: logs a web user out, answers an API user with 403.
 class CheckAccountStatus
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && ! Auth::user()->is_active) {
+        $user = $request->user();
+
+        if ($user && ! $user->is_active) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Your account is inactive.'], 403);
+            }
+
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

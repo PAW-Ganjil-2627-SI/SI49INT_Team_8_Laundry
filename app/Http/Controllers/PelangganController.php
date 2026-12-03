@@ -2,24 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Customer Data module (originally by Rasya, stored in the session).
+// Now stored in the `customers` table so the REST API and the web page share the same data.
 class PelangganController extends Controller
 {
-    private const SESSION_KEY = 'pelanggan';
-
-
-    private function defaultData(): array
-    {
-        return [
-            ['nama' => 'Budi Santoso', 'telepon' => '081234567890', 'alamat' => 'Jl. Dago No. 10, Bandung',      'catatan' => 'Kemeja putih, jangan pakai pemutih'],
-            ['nama' => 'Siti Aminah',  'telepon' => '081298765432', 'alamat' => 'Jl. Braga No. 5, Bandung',       'catatan' => 'Bahan sutra, cuci lembut'],
-            ['nama' => 'Andi Pratama', 'telepon' => '085711223344', 'alamat' => 'Jl. Cihampelas No. 21, Bandung', 'catatan' => 'Jaket kulit, jangan diperas'],
-        ];
-    }
-
     private function rules(): array
     {
         return [
@@ -30,63 +21,28 @@ class PelangganController extends Controller
         ];
     }
 
-    private function getPelanggan(Request $request): array
+    public function index(): View
     {
-        if (! $request->session()->has(self::SESSION_KEY)) {
-            $request->session()->put(self::SESSION_KEY, $this->defaultData());
-        }
-
-        return $request->session()->get(self::SESSION_KEY);
-    }
-
-    public function index(Request $request): View
-    {
-        return view('pelanggan.index', [
-            'pelanggan' => $this->getPelanggan($request),
-        ]);
+        return view('pelanggan.index', ['pelanggan' => Customer::orderBy('id')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate($this->rules());
-
-        $pelanggan = $this->getPelanggan($request);
-        $pelanggan[] = [
-            'nama'    => $data['nama'],
-            'telepon' => $data['telepon'],
-            'alamat'  => $data['alamat'] ?? '',
-            'catatan' => $data['catatan'] ?? '',
-        ];
-        $request->session()->put(self::SESSION_KEY, $pelanggan);
+        Customer::create($request->validate($this->rules()));
 
         return redirect()->route('pelanggan.index')->with('success', 'Customer added.');
     }
 
-    public function update(Request $request, int $index): RedirectResponse
+    public function update(Request $request, Customer $customer): RedirectResponse
     {
-        $pelanggan = $this->getPelanggan($request);
-        abort_unless(isset($pelanggan[$index]), 404);
-
-        $data = $request->validate($this->rules());
-
-        $pelanggan[$index] = [
-            'nama'    => $data['nama'],
-            'telepon' => $data['telepon'],
-            'alamat'  => $data['alamat'] ?? '',
-            'catatan' => $data['catatan'] ?? '',
-        ];
-        $request->session()->put(self::SESSION_KEY, $pelanggan);
+        $customer->update($request->validate($this->rules()));
 
         return redirect()->route('pelanggan.index')->with('success', 'Customer updated.');
     }
 
-    public function destroy(Request $request, int $index): RedirectResponse
+    public function destroy(Customer $customer): RedirectResponse
     {
-        $pelanggan = $this->getPelanggan($request);
-        abort_unless(isset($pelanggan[$index]), 404);
-
-        unset($pelanggan[$index]);
-        $request->session()->put(self::SESSION_KEY, array_values($pelanggan));
+        $customer->delete();
 
         return redirect()->route('pelanggan.index')->with('success', 'Customer deleted.');
     }

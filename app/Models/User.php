@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 
 // role and is_active are NOT fillable on purpose: nobody can set them from a form.
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'api_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

@@ -32,7 +32,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('role:admin,staff')->group(function () {
         Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
         Route::post('/pelanggan', [PelangganController::class, 'store'])->name('pelanggan.store');
-        Route::put('/pelanggan/{pelanggan}', [PelangganController::class, 'update'])->name('pelanggan.update');
+        Route::put('/pelanggan/{customer}', [PelangganController::class, 'update'])->name('pelanggan.update');
     });
 
     // ---- Cleaning Material: admin and staff view/update stock ----
@@ -55,7 +55,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/services/{service}', [ServiceController::class, 'destroy'])->name('services.destroy');
 
         // Customer Data
-        Route::delete('/pelanggan/{pelanggan}', [PelangganController::class, 'destroy'])->name('pelanggan.destroy');
+        Route::delete('/pelanggan/{customer}', [PelangganController::class, 'destroy'])->name('pelanggan.destroy');
 
         // Cleaning Material
         Route::post('/materials', [MaterialController::class, 'store'])->name('materials.store');
