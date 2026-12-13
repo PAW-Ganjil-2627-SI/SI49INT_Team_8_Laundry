@@ -66,3 +66,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
     });
 });
+
+// API endpoint for deployment practicum
+Route::get('/api/services', function () {
+    return \App\Models\Service::all();
+});
