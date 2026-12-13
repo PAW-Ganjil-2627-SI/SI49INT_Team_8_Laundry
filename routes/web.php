@@ -66,3 +66,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
     });
 });
+// =========================================================
+// Endpoint API untuk praktikum deployment (Bisa diakses tanpa login)
+// =========================================================
+Route::get('/api/materials', function () {
+    return \App\Models\Material::all();
+});
